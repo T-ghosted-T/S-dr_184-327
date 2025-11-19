@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Meme (184:327)</title>
+<style>
+  /* Сбрасываем отступы */
+  html,body {
+    height: 100%;
+    margin: 0;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Контейнер с заданным соотношением 184:327 (w:h).
+     modern browsers поддерживают aspect-ratio; для старых есть паддинг-фолбек. */
+  .frame {
+    width: 92vw;                /* масштаб по ширине экрана (подстройка) */
+    max-width: 720px;          /* лимит по ширине, можно убрать/изменить */
+    aspect-ratio: 184 / 327;   /* ключевое соотношение (ширина:высота) */
+    position: relative;
+    background: #000;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Фолбек для браузеров без aspect-ratio */
+  .frame .inner {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Кнопка в виде картинки занимает весь контейнер */
+  #playBtn {
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+
+  /* Картинка без искажения, вписана полностью (вокруг могут быть поля) */
+  #playBtn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* НЕ растягиваем, НЕ искажаем */
+    display: block;
+    background: black;
+  }
+
+  /* На очень узких экранах можно ограничить высоту */
+  @media (max-height: 600px) {
+    .frame { width: 70vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame" role="region" aria-label="Meme frame (184:327)">
+  <div class="inner">
+    <button id="playBtn" aria-label="Нажмите, чтобы включить звук">
+      <img src="photo.jpg" alt="meme image">
+    </button>
+  </div>
+</div>
+
+<audio id="audio" src="muzlo.mp3" preload="auto"></audio>
+
+<script>
+  const audio = document.getElementById('audio');
+  const btn = document.getElementById('playBtn');
+
+  // Поддержка touch и click:
+  function playOnce() {
+    // пытаемся воспроизвести — это сработает как "user gesture" (клик по картинке)
+    audio.volume = 1.0;
+    const p = audio.play();
+    // Некоторые браузеры возвращают promise — безопасно ловим ошибки
+    if (p && p.catch) p.catch(()=>{/* игнорируем */});
+    // Больше не реагируем на клики
+    btn.style.pointerEvents = 'none';
+    // Убираем обработчики (на всякий)
+    btn.removeEventListener('click', playOnce);
+    btn.removeEventListener('touchstart', playOnce);
+  }
+
+  btn.addEventListener('click', playOnce, {passive: true});
+  btn.addEventListener('touchstart', playOnce, {passive: true});
+</script>
+
+</body>
+</html> 
